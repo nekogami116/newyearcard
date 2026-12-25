@@ -1,0 +1,407 @@
+
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>New Year Greeting 2027</title>
+
+<style>
+
+/* 全体の設定 */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #f5f1e9;
+  font-family: sans-serif;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+
+  padding: 30px 15px;
+}
+
+
+/* -------------------------
+   名前入力画面
+------------------------- */
+
+#nameScreen {
+  text-align: center;
+  width: min(90%, 360px);
+}
+
+h1 {
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: 2px;
+  color: #776d60;
+}
+
+.description {
+  font-size: 13px;
+  color: #8b8175;
+  margin: 25px 0;
+}
+
+input {
+  width: 100%;
+  padding: 13px;
+
+  border: 1px solid #c9b9a8;
+  background: #fff;
+
+  font-size: 16px;
+  text-align: center;
+  outline: none;
+}
+
+input:focus {
+  border-color: #c96a48;
+}
+
+button {
+  margin-top: 20px;
+  padding: 12px 30px;
+
+  border: none;
+  background: #c96a48;
+  color: white;
+
+  font-size: 14px;
+  cursor: pointer;
+  letter-spacing: 1px;
+}
+
+
+/* -------------------------
+   年賀状表示画面
+------------------------- */
+
+#cardScreen {
+  display: none;
+  text-align: center;
+  width: 100%;
+}
+
+.card {
+  width: min(80vw, 420px);
+  aspect-ratio: 1 / 1.414;
+
+  perspective: 1200px;
+  cursor: pointer;
+
+  margin: 0 auto;
+}
+
+.inner {
+  width: 100%;
+  height: 100%;
+
+  position: relative;
+
+  transform-style: preserve-3d;
+  transition: transform 0.8s ease;
+}
+
+/* 裏返す動き */
+.card.flipped .inner {
+  transform: rotateY(180deg);
+}
+
+
+/* 表と裏の共通設定 */
+.side {
+  position: absolute;
+
+  width: 100%;
+  height: 100%;
+
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* PNG画像 */
+.side img {
+  width: 100%;
+  height: 100%;
+
+  object-fit: contain;
+  display: block;
+}
+
+/* 裏面 */
+.back {
+  transform: rotateY(180deg);
+}
+
+
+/* -------------------------
+   名前の表示
+------------------------- */
+
+.recipient-name {
+  position: absolute;
+
+  /* 名前の位置 */
+  top: 60%;
+  left: 50%;
+
+  transform: translate(-50%, -50%);
+
+  /* 縦書き */
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+
+  /* 文字のデザイン */
+  color: #222222;
+
+  font-size: clamp(18px, 4vw, 25px);
+  font-family: serif;
+
+  letter-spacing: 5px;
+  white-space: nowrap;
+
+  z-index: 2;
+  pointer-events: none;
+}
+
+
+/* -------------------------
+   下部のメッセージ
+------------------------- */
+
+.message {
+  color: #776d60;
+  font-size: 13px;
+  margin-top: 25px;
+}
+
+.change-button {
+  background: transparent;
+  border: 1px solid #c9b9a8;
+  color: #776d60;
+
+  margin-top: 10px;
+}
+
+
+/* 動きを減らす設定 */
+@media (prefers-reduced-motion: reduce) {
+  .inner {
+    transition: none;
+  }
+}
+
+</style>
+</head>
+
+
+<body>
+
+
+<!-- ========================
+     名前入力画面
+========================= -->
+
+<div id="nameScreen">
+
+  <h1>Happy New Year 2027</h1>
+
+  <p class="description">
+    あなたのお名前を入力してください。
+  </p>
+
+  <form id="nameForm">
+
+    <input
+      type="text"
+      id="nameInput"
+      placeholder="お名前を入力"
+      maxlength="20"
+      required
+      autocomplete="off"
+    >
+
+    <button type="submit">
+      年賀状を見る →
+    </button>
+
+  </form>
+
+</div>
+
+
+
+<!-- ========================
+     年賀状表示画面
+========================= -->
+
+<div id="cardScreen">
+
+  <h1>Happy New Year 2027</h1>
+
+
+  <div class="card" id="card">
+
+    <div class="inner">
+
+
+      <!-- 年賀状の表面 -->
+
+      <div class="side front">
+
+        <img
+          src="front.png"
+          alt="年賀状の表面"
+        >
+
+        <!-- 入力された名前 -->
+
+        <div
+          class="recipient-name"
+          id="recipientName">
+        </div>
+
+      </div>
+
+
+
+      <!-- 年賀状の裏面 -->
+
+      <div class="side back">
+
+        <img
+          src="back.png"
+          alt="年賀状の裏面"
+        >
+
+      </div>
+
+
+    </div>
+
+  </div>
+
+
+  <p class="message">
+    年賀状をタップして裏面を見る ↻
+  </p>
+
+
+  <button
+    class="change-button"
+    id="changeName">
+
+    名前を変更する
+
+  </button>
+
+</div>
+
+
+
+<!-- ========================
+     JavaScript
+========================= -->
+
+<script>
+
+// HTMLの要素を取得
+
+const nameForm =
+  document.getElementById("nameForm");
+
+const nameInput =
+  document.getElementById("nameInput");
+
+const nameScreen =
+  document.getElementById("nameScreen");
+
+const cardScreen =
+  document.getElementById("cardScreen");
+
+const recipientName =
+  document.getElementById("recipientName");
+
+const card =
+  document.getElementById("card");
+
+const changeName =
+  document.getElementById("changeName");
+
+
+// 名前を入力して年賀状を表示
+
+nameForm.addEventListener("submit", function(event) {
+
+  event.preventDefault();
+
+  const name = nameInput.value.trim();
+
+  if (!name) return;
+
+
+  // 名前に「様」を付ける
+
+  recipientName.textContent = name + " 様";
+
+
+  // 入力画面を隠す
+
+  nameScreen.style.display = "none";
+
+
+  // 年賀状を表示する
+
+  cardScreen.style.display = "block";
+
+});
+
+
+
+// 年賀状をタップすると裏返る
+
+card.addEventListener("click", function() {
+
+  card.classList.toggle("flipped");
+
+});
+
+
+
+// 名前を変更する
+
+changeName.addEventListener("click", function() {
+
+  // 入力画面に戻る
+
+  nameScreen.style.display = "block";
+
+  cardScreen.style.display = "none";
+
+
+  // 前の名前を入力欄に戻す
+
+  nameInput.value =
+    recipientName.textContent.replace(/ 様$/, "");
+
+
+  // 表面に戻す
+
+  card.classList.remove("flipped");
+
+});
+
+</script>
+
+</body>
+</html>
